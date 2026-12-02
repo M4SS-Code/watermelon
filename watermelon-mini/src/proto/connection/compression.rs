@@ -9,6 +9,13 @@ use tokio::io::{AsyncRead, AsyncWrite, ReadBuf};
 #[cfg(feature = "non-standard-zstd")]
 use crate::non_standard_zstd::ZstdStream;
 
+#[cfg_attr(
+    feature = "non-standard-zstd",
+    expect(
+        clippy::large_enum_variant,
+        reason = "ZstdStream is only large because of its internal buffering state, and boxing it would add an indirection to every read/write poll on the connection's hot path"
+    )
+)]
 #[derive(Debug)]
 pub enum ConnectionCompression<S> {
     Plain(S),
