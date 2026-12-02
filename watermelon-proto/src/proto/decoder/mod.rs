@@ -83,13 +83,14 @@ pub(super) fn decode(
     loop {
         match status {
             DecoderStatus::ControlLine { last_bytes_read } => {
+                // Whether the buffer starts with a complete control line does
+                // not depend on how the bytes were split across reads, so the
+                // fast path below is valid even when a previous call already
+                // buffered a partial line (nonzero `last_bytes_read`).
                 if read_buf.starts_with(b"+OK\r\n") {
                     // Fast path for handling `+OK`
-                    debug_assert_eq!(
-                        *last_bytes_read, 0,
-                        "we shouldn't have handled any bytes before"
-                    );
                     read_buf.advance("+OK\r\n".len());
+                    *last_bytes_read = 0;
                     return Ok(Some(ServerOp::Success));
                 }
 
@@ -112,6 +113,14 @@ pub(super) fn decode(
                 let mut control_line = read_buf.split_to(control_line_len + "\r\n".len());
                 control_line.truncate(control_line.len() - 2);
 
+                // An op is about to be returned, so the leftover buffer
+                // (possibly empty) will be decoded starting from scratch on
+                // the next call: reset the "no progress" marker so that a
+                // stale byte count can't make the check at the top match by
+                // coincidence and return `Ok(None)` while a complete op is
+                // still buffered. The `MSG`/`HMSG` branches below replace the
+                // whole status, making the reset irrelevant for those.
+                *last_bytes_read = 0;
                 return if control_line.starts_with(b"MSG ") {
                     *status = decode_msg(control_line)?;
                     continue;

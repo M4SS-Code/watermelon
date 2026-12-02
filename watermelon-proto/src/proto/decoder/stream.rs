@@ -107,6 +107,47 @@ mod tests {
     }
 
     #[test]
+    fn decode_ok_split_across_reads() {
+        let mut decoder = StreamDecoder::new();
+        decoder.read_buf().put_slice(b"+O");
+        assert_ok_eq!(decoder.decode(), None);
+        decoder.read_buf().put_slice(b"K\r\n");
+        assert_ok_eq!(decoder.decode(), Some(ServerOp::Success));
+        assert_ok_eq!(decoder.decode(), None);
+    }
+
+    #[test]
+    fn decode_ok_after_partially_read_control_line() {
+        let mut decoder = StreamDecoder::new();
+        decoder.read_buf().put_slice(b"PON");
+        assert_ok_eq!(decoder.decode(), None);
+        decoder.read_buf().put_slice(b"G\r\n+OK\r\n");
+        assert_ok_eq!(decoder.decode(), Some(ServerOp::Pong));
+        assert_ok_eq!(decoder.decode(), Some(ServerOp::Success));
+        assert_ok_eq!(decoder.decode(), None);
+    }
+
+    #[test]
+    fn op_after_partially_read_control_line_is_not_missed() {
+        // The leftover buffer after the decoded op is exactly as long as the
+        // previously buffered partial control line: it must still be decoded.
+        let mut decoder = StreamDecoder::new();
+        decoder.read_buf().put_slice(b"-ERR '");
+        assert_ok_eq!(decoder.decode(), None);
+        decoder.read_buf().put_slice(b"x'\r\nPING\r\n");
+        assert_ok_eq!(
+            decoder.decode(),
+            Some(ServerOp::Error {
+                error: ServerError::Other {
+                    raw_message: ByteString::from_static("x")
+                }
+            })
+        );
+        assert_ok_eq!(decoder.decode(), Some(ServerOp::Ping));
+        assert_ok_eq!(decoder.decode(), None);
+    }
+
+    #[test]
     fn decode_error_bare_quote() {
         let mut decoder = StreamDecoder::new();
         // A single-quote-only message used to underflow the quote
