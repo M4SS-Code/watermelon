@@ -1,6 +1,6 @@
 [package]
 name = "watermelon-testkit"
-version = "0.1.0"
+version = "0.1.1"
 description = "Run tests against isolated, disposable nats-server instances"
 categories = ["development-tools::testing"]
 keywords = ["nats", "testing"]
