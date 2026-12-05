@@ -90,14 +90,8 @@ pub async fn easy_connect(
 fn crypto_provider() -> CryptoProvider {
     #[cfg(feature = "aws-lc-rs")]
     return tokio_rustls::rustls::crypto::aws_lc_rs::default_provider();
-    #[cfg(all(not(feature = "aws-lc-rs"), feature = "ring"))]
-    return tokio_rustls::rustls::crypto::ring::default_provider();
-    #[cfg(all(
-        not(feature = "aws-lc-rs"),
-        not(feature = "ring"),
-        feature = "graviola"
-    ))]
+    #[cfg(all(not(feature = "aws-lc-rs"), feature = "graviola"))]
     return rustls_graviola::default_provider();
-    #[cfg(not(any(feature = "aws-lc-rs", feature = "ring", feature = "graviola")))]
-    compile_error!("Please enable the `aws-lc-rs`, the `ring` or the `graviola` feature")
+    #[cfg(not(any(feature = "aws-lc-rs", feature = "graviola")))]
+    compile_error!("Please enable the `aws-lc-rs` or the `graviola` feature")
 }

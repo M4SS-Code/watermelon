@@ -46,7 +46,6 @@ claims = "0.8"
 default = ["aws-lc-rs", "rand"]
 websocket = ["watermelon-mini/websocket"]
 aws-lc-rs = ["watermelon-mini/aws-lc-rs", "watermelon-nkeys/aws-lc-rs"]
-ring = ["watermelon-mini/ring", "watermelon-nkeys/ring"]
 fips = ["watermelon-mini/fips", "watermelon-nkeys/fips"]
 graviola = ["watermelon-mini/graviola", "watermelon-nkeys/graviola"]
 rand = ["dep:rand", "watermelon-mini/rand", "watermelon-net/rand"]
