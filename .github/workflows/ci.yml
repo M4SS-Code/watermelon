@@ -161,7 +161,7 @@ jobs:
           toolchain: ${{ env.RUST_VERSION }}
 
       - name: cargo-hack
-        uses: taiki-e/install-action@43dc658ea8a4fa76c68a84c0acd17c34169b6e2a # v2.90.12
+        uses: taiki-e/install-action@fa9a24974447b01f323a039fb99616ba813a2037 # v2.91.10
         with:
           tool: cargo-hack@0.6.39
 
