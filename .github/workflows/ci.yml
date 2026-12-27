@@ -8,7 +8,7 @@ permissions:
   contents: read
 
 env:
-  RUST_VERSION: 1.100.0
+  RUST_VERSION: 1.101.0
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -16,7 +16,7 @@ concurrency:
 
 jobs:
   fmt:
-    name: rustfmt / 1.100.0
+    name: rustfmt / 1.101.0
     runs-on: ubuntu-26.04
     timeout-minutes: 5
     steps:
@@ -35,7 +35,7 @@ jobs:
         run: cargo fmt -- --check
 
   clippy:
-    name: clippy / 1.100.0
+    name: clippy / 1.101.0
     runs-on: ubuntu-26.04
     timeout-minutes: 15
     steps:
@@ -146,7 +146,7 @@ jobs:
         run: cargo test --locked -p watermelon --test live --features websocket
 
   cargo-hack:
-    name: cargo-hack / 1.100.0
+    name: cargo-hack / 1.101.0
     runs-on: ubuntu-26.04
     timeout-minutes: 45
     steps:
