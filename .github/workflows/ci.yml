@@ -163,7 +163,7 @@ jobs:
       - name: cargo-hack
         uses: taiki-e/install-action@fa9a24974447b01f323a039fb99616ba813a2037 # v2.91.10
         with:
-          tool: cargo-hack@0.6.39
+          tool: cargo-hack@0.6.48
 
       - name: cargo hack
         run: cargo hack check --feature-powerset --no-dev-deps --at-least-one-of aws-lc-rs,graviola --at-least-one-of rand,getrandom
